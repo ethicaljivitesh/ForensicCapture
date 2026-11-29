@@ -1,0 +1,113 @@
+name: Build Forensic Capture APK (Release)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:        # "Run workflow" button
+
+permissions:
+  contents: write          # needed to publish the APK on the Releases page
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # GitHub's ubuntu runners already ship the Android SDK + sdkmanager.
+      - name: Accept licenses and install SDK platform 36
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      # ---------- Signing key ----------
+      # PERMANENT key: add the 4 repository secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD).
+      # If they are missing, a TEMPORARY key is generated so the build still works (see warning in Summary).
+      - name: Prepare signing key
+        shell: bash
+        env:
+          S_KS: ${{ secrets.KEYSTORE_BASE64 }}
+          S_KSPASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          S_ALIAS: ${{ secrets.KEY_ALIAS }}
+          S_KEYPASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$S_KS" ]; then
+            echo "$S_KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$S_KSPASS" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=$S_ALIAS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$S_KEYPASS" >> "$GITHUB_ENV"
+            echo "### ✅ Signed with your permanent key" >> "$GITHUB_STEP_SUMMARY"
+          else
+            PW=$(openssl rand -hex 16)
+            echo "::add-mask::$PW"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -storepass "$PW" -keypass "$PW" \
+              -alias forensic -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Forensic Capture, O=Team FORENSIC ACADEMY"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=forensic" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$PW" >> "$GITHUB_ENV"
+            {
+              echo "### ⚠️ Signed with a TEMPORARY key"
+              echo "This APK is signed with a one-time key. The next build will use a different key, so Android will refuse to"
+              echo "update over it and you would have to UNINSTALL first – which DELETES all evidence and the app's signing key."
+              echo "For real use, add the 4 permanent signing secrets (Settings → Secrets and variables → Actions)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # ---------- Build ----------
+      - name: Build release APK
+        shell: bash
+        run: gradle assembleRelease --stacktrace 2>&1 | tee build.log
+
+      - name: Show errors (only if the build failed)
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo "## Build errors"
+            echo '```'
+            grep -nE "error:|e: |What went wrong|Execution failed|AAPT|Could not|FAILURE|cannot find symbol|does not exist|incompatible types|R8|Missing class" build.log | head -60 || true
+            echo '```'
+            echo "### Last 40 lines of the log"
+            echo '```'
+            tail -40 build.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload full build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ForensicCapture-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          gh release create "build-${{ github.run_number }}" "$APK" \
+            --title "Forensic Capture build ${{ github.run_number }}" \
+            --notes "Release APK built from commit ${{ github.sha }} by Team FORENSIC ACADEMY workflow."
