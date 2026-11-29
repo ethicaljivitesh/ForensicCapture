@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ForensicCapture" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/fc_primary</item>
+        <item name="colorOnPrimary">@color/fc_on_primary</item>
+        <item name="colorPrimaryContainer">@color/fc_primary_dark</item>
+        <item name="colorSecondary">@color/fc_accent</item>
+        <item name="colorSurface">@color/fc_surface</item>
+        <item name="colorOnSurface">@color/fc_text</item>
+        <item name="colorSurfaceVariant">@color/fc_surface_alt</item>
+        <item name="colorOnSurfaceVariant">@color/fc_text_dim</item>
+        <item name="colorError">@color/fc_danger</item>
+        <item name="android:colorBackground">@color/fc_bg</item>
+        <item name="android:windowBackground">@color/fc_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="materialCardViewStyle">@style/Widget.FC.Card</item>
+    </style>
+
+    <style name="Widget.FC.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/fc_surface</item>
+        <item name="cardCornerRadius">18dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="contentPadding">0dp</item>
+    </style>
+
+    <style name="TextAppearance.FC.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">@color/fc_primary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.FC.Mono" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/fc_text</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <style name="TextAppearance.FC.Label" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textColor">@color/fc_text_dim</item>
+    </style>
+</resources>

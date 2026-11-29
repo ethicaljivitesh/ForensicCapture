@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fc_bg">#0B1220</color>
+    <color name="fc_surface">#121C2F</color>
+    <color name="fc_surface_alt">#1A2742</color>
+    <color name="fc_primary">#22D3EE</color>
+    <color name="fc_primary_dark">#0891B2</color>
+    <color name="fc_accent">#3B82F6</color>
+    <color name="fc_on_primary">#04202A</color>
+    <color name="fc_text">#E6EDF7</color>
+    <color name="fc_text_dim">#8FA3C0</color>
+    <color name="fc_ok">#22C55E</color>
+    <color name="fc_warn">#F59E0B</color>
+    <color name="fc_danger">#EF4444</color>
+    <color name="fc_hud_bg">#99000000</color>
+    <color name="fc_icon_bg">#0B1220</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>

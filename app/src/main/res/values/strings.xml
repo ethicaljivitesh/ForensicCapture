@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Forensic Capture</string>
+    <string name="tagline">Court-grade evidence capture &amp; integrity verification</string>
+    <string name="developed_by">Developed by Team FORENSIC ACADEMY</string>
+    <string name="copyright">© Team FORENSIC ACADEMY. All rights reserved.</string>
+
+    <string name="photo">Photo</string>
+    <string name="video">Video</string>
+    <string name="capture_photo">Forensic Photo</string>
+    <string name="capture_video">Forensic Video</string>
+    <string name="evidence_vault">Evidence Vault</string>
+    <string name="image_analyzer">Image Analyzer</string>
+    <string name="settings">Settings</string>
+    <string name="about">About</string>
+
+    <string name="perm_camera_required">Camera permission is required for forensic capture.</string>
+    <string name="perm_location_missing">Location permission denied – evidence will be sealed without GPS.</string>
+    <string name="gps_required_block">GPS fix required by settings. Waiting for a location fix…</string>
+
+    <string name="disclaimer">Integrity checks and anomaly detection in this app are technical aids. They can prove that a file is unchanged since capture on this device and report indicators of editing, but no software can mathematically prove that an arbitrary image is authentic or not AI-generated. Findings should be reviewed by a qualified examiner.</string>
+
+    <string name="about_features">• Forensic photo &amp; video capture with live GPS HUD\n• Hardware-backed (Android Keystore / StrongBox) ECDSA P-256 signatures\n• SHA-256 + SHA-512 hashing at the instant of capture\n• Signed environment, sensor and time snapshot\n• Tamper-evident, signed chain-of-custody log\n• Integrity verification &amp; independent offline verification package\n• Metadata analysis, JPEG structure checks, thumbnail mismatch &amp; ELA\n• AI / editing-software provenance marker scan (C2PA, IPTC, XMP)\n• Court-style PDF evidence report\n• Biometric app lock, secure screen, no cloud backup</string>
+</resources>
